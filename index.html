@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎧 StudioFlow Pro | Gestión de Estudios de Grabación</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <h1><span class="header-icon">🎵</span> StudioFlow Pro</h1>
+      <p class="subtitle">Sistema Profesional de Gestión de Estudios de Grabación</p>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="catalog">
+        <i class="fas fa-microphone-alt"></i> Estudios
+      </button>
+      <button class="tab-btn" data-tab="users">
+        <i class="fas fa-users"></i> Clientes
+      </button>
+      <button class="tab-btn" data-tab="transactions">
+        <i class="fas fa-calendar-check"></i> Reservas
+      </button>
+      <button class="tab-btn" data-tab="stats">
+        <i class="fas fa-chart-bar"></i> Estadísticas
+      </button>
+    </nav>
+
+    <!-- Tab Content -->
+    <main class="tab-content">
+      <!-- Catalog Tab - Estudios -->
+      <section id="catalog" class="tab-panel active">
+        <div class="panel-header">
+          <h2><i class="fas fa-studio"></i> Catálogo de Estudios</h2>
+          <div class="actions">
+            <input
+              type="text"
+              id="search-input"
+              placeholder="Buscar estudio..."
+            />
+            <select id="filter-type">
+              <option value="all">Todos los tipos</option>
+              <option value="RecordingStudio">🎤 Grabación</option>
+              <option value="MixingStudio">🎛️ Mezcla</option>
+              <option value="MasteringStudio">🎚️ Masterización</option>
+              <option value="RehearsalRoom">🥁 Ensayo</option>
+            </select>
+            <select id="filter-status">
+              <option value="all">Todos</option>
+              <option value="active">Disponibles</option>
+              <option value="inactive">En Mantención</option>
+            </select>
+            <button id="add-item-btn" class="btn btn-primary">
+              <i class="fas fa-plus"></i> Nuevo Estudio
+            </button>
+          </div>
+        </div>
+        <div id="item-list" class="items-grid"></div>
+        <div id="empty-state" class="empty-state" style="display: none;">
+          <div class="empty-state-icon">🎧</div>
+          <p class="empty-state-text">No hay estudios registrados</p>
+          <p class="hint">Agrega tu primer estudio usando el botón superior</p>
+        </div>
+      </section>
+
+      <!-- Users Tab - Clientes -->
+      <section id="users" class="tab-panel">
+        <div class="panel-header">
+          <h2><i class="fas fa-user-circle"></i> Clientes Registrados</h2>
+          <div class="actions">
+            <input
+              type="text"
+              id="search-users"
+              placeholder="Buscar cliente..."
+            />
+            <select id="filter-role">
+              <option value="all">Todos los tipos</option>
+              <option value="RegularClient">🎸 Músico</option>
+              <option value="ProducerClient">🎧 Productor</option>
+              <option value="StudioOwner">🏢 Dueño de Estudio</option>
+            </select>
+            <button id="add-user-btn" class="btn btn-primary">
+              <i class="fas fa-user-plus"></i> Nuevo Cliente
+            </button>
+          </div>
+        </div>
+        <div id="user-list" class="members-grid"></div>
+      </section>
+
+      <!-- Transactions Tab - Reservas -->
+      <section id="transactions" class="tab-panel">
+        <div class="panel-header">
+          <h2><i class="fas fa-calendar-alt"></i> Reservas Activas</h2>
+          <button id="new-booking-btn" class="btn btn-success">
+            <i class="fas fa-plus-circle"></i> Nueva Reserva
+          </button>
+        </div>
+        <div id="transaction-list" class="loans-container"></div>
+      </section>
+
+      <!-- Stats Tab -->
+      <section id="stats" class="tab-panel">
+        <div class="panel-header">
+          <h2><i class="fas fa-chart-pie"></i> Estadísticas del Sistema</h2>
+        </div>
+        <div id="stats-container" class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-building"></i></div>
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-label">Total Estudios</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-value" id="stat-active">0</div>
+            <div class="stat-label">Disponibles</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-tools"></i></div>
+            <div class="stat-value" id="stat-inactive">0</div>
+            <div class="stat-label">En Mantención</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-value" id="stat-users">0</div>
+            <div class="stat-label">Clientes</div>
+          </div>
+        </div>
+        <div id="stats-details" class="stats-breakdown">
+          <h3><i class="fas fa-chart-simple"></i> Distribución por Tipo</h3>
+          <div id="breakdown-container" class="breakdown-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal para Estudios -->
+    <div id="item-modal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modal-title"><i class="fas fa-plus-circle"></i> Agregar Estudio</h3>
+          <button class="close-btn" id="close-modal"><i class="fas fa-times"></i></button>
+        </div>
+        <form id="item-form">
+          <div class="form-group">
+            <label for="item-type">Tipo de Estudio</label>
+            <select id="item-type" required>
+              <option value="">Selecciona un tipo</option>
+              <option value="RecordingStudio">🎤 Grabación</option>
+              <option value="MixingStudio">🎛️ Mezcla</option>
+              <option value="MasteringStudio">🎚️ Masterización</option>
+              <option value="RehearsalRoom">🥁 Ensayo</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="item-name">Nombre del Estudio *</label>
+            <input type="text" id="item-name" placeholder="Ej: Studio A, Sala Principal..." required />
+          </div>
+
+          <div class="form-group">
+            <label for="item-location">Ubicación *</label>
+            <input type="text" id="item-location" placeholder="Ej: Piso 1, Ala Norte..." required />
+          </div>
+
+          <div id="dynamic-fields">
+            <!-- Los campos dinámicos se insertarán aquí según el tipo -->
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar</button>
+            <button type="button" class="btn btn-secondary" id="cancel-btn"><i class="fas fa-times"></i> Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal para Clientes -->
+    <div id="user-modal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3><i class="fas fa-user-plus"></i> Agregar Cliente</h3>
+          <button class="close-btn" id="close-user-modal"><i class="fas fa-times"></i></button>
+        </div>
+        <form id="user-form">
+          <div class="form-group">
+            <label for="user-role">Tipo de Cliente</label>
+            <select id="user-role" required>
+              <option value="">Selecciona un tipo</option>
+              <option value="RegularClient">🎸 Músico</option>
+              <option value="ProducerClient">🎧 Productor</option>
+              <option value="StudioOwner">🏢 Dueño de Estudio</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="user-name">Nombre Completo *</label>
+            <input type="text" id="user-name" required />
+          </div>
+
+          <div class="form-group">
+            <label for="user-email">Email *</label>
+            <input type="email" id="user-email" required />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar</button>
+            <button type="button" class="btn btn-secondary" id="cancel-user-btn"><i class="fas fa-times"></i> Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal para Reservas -->
+    <div id="booking-modal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3><i class="fas fa-calendar-plus"></i> Nueva Reserva</h3>
+          <button class="close-btn" id="close-booking-modal"><i class="fas fa-times"></i></button>
+        </div>
+        <form id="booking-form">
+          <div class="form-group">
+            <label for="booking-studio">Estudio</label>
+            <select id="booking-studio" required>
+              <option value="">Selecciona un estudio</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="booking-client">Cliente</label>
+            <select id="booking-client" required>
+              <option value="">Selecciona un cliente</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="booking-date">Fecha</label>
+              <input type="date" id="booking-date" required />
+            </div>
+            <div class="form-group">
+              <label for="booking-hours">Horas</label>
+              <input type="number" id="booking-hours" min="1" max="24" value="4" required />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-success"><i class="fas fa-check"></i> Confirmar</button>
+            <button type="button" class="btn btn-secondary" id="cancel-booking-btn"><i class="fas fa-times"></i> Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="starter/script.js"></script>
+</body>
+</html>
